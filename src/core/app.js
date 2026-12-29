@@ -11,6 +11,7 @@ const { host } = require('./hosts');
 const { clone } = require('./clone');
 const ssh = require('./ssh');
 const repos = require('./repos');
+const history = require('./history');
 
 const COLORS = ['teal', 'violet', 'amber', 'rose', 'blue', 'green'];
 
@@ -41,6 +42,18 @@ class App {
       store.save(next);
       this.state = next;
       return result;
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+
+  /** Save something that does not affect Git. */
+  note(edit) {
+    const job = this.queue.then(() => {
+      const next = structuredClone(this.state);
+      edit(next);
+      store.save(next);
+      this.state = next;
     });
     this.queue = job.catch(() => {});
     return job;
@@ -218,6 +231,15 @@ class App {
   oldCommits() { return repos.oldCommits(this.state); }
   scan() { return repos.scan(this.state); }
   fixRepo(repo) { return repos.fix(this.state, String(repo)); }
+
+  /* History */
+  async openProject(folder) {
+    const r = await history.open(folder);
+    if (!r.notRepo) await this.note((s) => { s.projects = [r.path, ...s.projects.filter((p) => p !== r.path)].slice(0, 15); });
+    return r;
+  }
+
+  forgetProject(folder) { return this.note((s) => { s.projects = s.projects.filter((p) => p !== folder); }); }
 
   /* Settings */
   setSetting(key, value) {

@@ -7,6 +7,7 @@ const EMPTY = {
   accounts: [], // { id, login, name, email, label, color, avatar, sshKey }
   defaultId: null,
   rules: [], // { id, path, accountId }
+  projects: [], // repositories opened on the History page, latest first
   roots: [], // folders scanned by the repository check
   hostDefaults: {}, // service -> account used for its sign-in
   previous: {}, // Git settings GitHats replaced: key -> { was, set }

@@ -6,6 +6,7 @@ const { App } = require('../core/app');
 const { backupDir } = require('../core/gitconfig');
 const { sshDir } = require('../core/paths');
 const { HOSTS } = require('../core/hosts');
+const history = require('../core/history');
 const { createUpdater } = require('./updater');
 
 const asset = (f) => path.join(__dirname, '..', '..', 'assets', f);
@@ -18,13 +19,14 @@ let updater;
 let quitting = false;
 
 const LINKS = {
+  newRepo: 'https://github.com/new',
   git: 'https://git-scm.com/downloads',
   manager: 'https://github.com/git-ecosystem/git-credential-manager/releases/latest',
 };
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 980, height: 700, minWidth: 720, minHeight: 520, show: false,
+    width: 1240, height: 800, minWidth: 720, minHeight: 520, show: false,
     title: 'GitHats', icon: asset('icon.png'), autoHideMenuBar: true,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1d26' : '#f6f6fa',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false },
@@ -89,6 +91,21 @@ const api = {
   clone: (id, address, folder) => core.clone(id, address, folder, (p) => win?.webContents.send('progress', p)),
   cancelClone: () => core.cancelClone(),
   oldCommits: () => core.oldCommits(),
+  openProject: (folder) => core.openProject(folder),
+  forgetProject: (folder) => core.forgetProject(folder),
+  initProject: (folder) => history.init(folder),
+  readProject: (repo, limit) => history.read(repo, limit),
+  searchProject: (repo, text) => history.search(repo, text),
+  commitProject: (repo, hash) => history.commit(repo, hash),
+  diffProject: (repo, where, file) => history.diff(repo, where, file),
+  actProject: (repo, name, args) => history.act(repo, name, args),
+  trashProjectFiles: async (repo, files) => {
+    for (const file of files) {
+      const full = path.resolve(repo, String(file));
+      if (!full.startsWith(path.resolve(repo) + path.sep)) throw new Error('That file is outside the project.');
+      await shell.trashItem(full);
+    }
+  },
   updateState: () => updater.state(),
   checkUpdate: () => updater.check(),
   installUpdate: () => updater.install(),

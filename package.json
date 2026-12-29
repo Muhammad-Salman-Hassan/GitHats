@@ -1,7 +1,7 @@
 {
   "name": "githats",
   "productName": "GitHats",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Use several GitHub, GitLab and Bitbucket accounts on one computer, and always commit as the right one.",
   "main": "src/main/main.js",
   "license": "MIT",
@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/switching.test.js test/safety.test.js test/repos.test.js test/guard.test.js test/hosts.test.js",
+    "test": "node --test test/switching.test.js test/safety.test.js test/repos.test.js test/guard.test.js test/hosts.test.js test/graph.test.js test/history.test.js",
     "test:ui": "electron test/ui-smoke.js",
     "icons": "electron scripts/make-icons.js",
     "dist": "electron-builder --publish never"

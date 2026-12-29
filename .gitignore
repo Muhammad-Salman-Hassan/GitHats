@@ -3,3 +3,4 @@ exe/
 test/output/
 *.log
 .DS_Store
+versions/

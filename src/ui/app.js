@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const main = $('main');
 const modal = $('dialog');
 const COLORS = ['teal', 'violet', 'amber', 'rose', 'blue', 'green'];
-const PAGES = { accounts: 'Accounts', folders: 'Folders', repos: 'Repositories', settings: 'Settings' };
+const PAGES = { accounts: 'Accounts', history: 'History', folders: 'Folders', repos: 'Repositories', settings: 'Settings' };
 
 let state;
 let system = {};
@@ -79,6 +79,7 @@ const select = (value, onpick, label, extra) => {
 
 async function refresh() {
   state = await call('snapshot');
+  if (page === 'history') loadHistory().catch((e) => toast(e.message, true));
   render();
 }
 
@@ -87,12 +88,21 @@ function render() {
   $('nav').replaceChildren(
     h('div', { class: 'brand' }, h('img', { src: '../../assets/icon.png', alt: '' }), 'GitHats', h('span', { class: 'version' }, system.version || '')),
     ...Object.entries(PAGES).map(([id, name]) => h('button', {
-      type: 'button', 'data-page': id, 'aria-current': id === page ? 'page' : null,
-      onclick: () => { page = id; render(); main.scrollTop = 0; if (id === 'repos' && !scan) check(); },
+      type: 'button', 'data-page': id, title: name, 'aria-current': id === page ? 'page' : null,
+      onclick: () => {
+        page = id;
+        render();
+        main.scrollTop = 0;
+        if (id === 'repos' && !scan) check();
+        if (id === 'history') loadHistory().catch((e) => toast(e.message, true));
+      },
     }, icon(id), h('span', { class: 'grow' }, name), id === 'repos' && bad ? h('span', { class: 'count', 'aria-label': `${bad} need attention` }, String(bad)) : null)),
-    page !== 'accounts' && byId(state.defaultId) ? h('div', { class: 'wearing' }, hat(byId(state.defaultId).color),
+    page !== 'accounts' && byId(state.defaultId) ? h('div', { class: 'wearing', title: `Now using ${title(byId(state.defaultId))}` }, hat(byId(state.defaultId).color),
       h('div', { class: 'grow' }, h('p', { class: 'small' }, 'Now using'), h('strong', { class: 'clip' }, title(byId(state.defaultId))))) : '',
   );
+  const full = page === 'history' && showHistory();
+  document.body.classList.toggle('full', full);
+  if (full) return;
   // Keep the keyboard position when the page is drawn again.
   const focused = main.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
   main.replaceChildren(h('div', { class: 'page' }, [updateBanner(), views[page]()].flat().filter(Boolean)));
@@ -218,8 +228,9 @@ function repoRow(r) {
   const tone = { mismatch: 'bad', unreadable: 'warn', note: 'warn' }[r.status] || 'soft';
   const pinned = state.rules.find((x) => x.path.toLowerCase() === r.path.toLowerCase());
   return h('div', { class: 'row' },
-    h('div', { class: 'grow' }, h('button', { type: 'button', class: 'link name', title: `Open ${r.path}`, onclick: () => call('showRepo', r.path) }, r.name), h('span', { class: 'soft small' }, r.remote ? `  ${r.remote.slug}` : ''),
+    h('div', { class: 'grow' }, h('button', { type: 'button', class: 'link name', title: `See the history of ${r.path}`, onclick: () => openProject(r.path).catch((e) => toast(e.message, true)) }, r.name), h('span', { class: 'soft small' }, r.remote ? `  ${r.remote.slug}` : ''),
       r.issues.length ? r.issues.map((i) => h('p', { class: `small ${tone}` }, i)) : h('p', { class: 'soft small clip' }, r.identity?.email || 'No identity set'), workLine(r)),
+    button('Folder', () => call('showRepo', r.path), 'quiet', { 'aria-label': `Open the folder of ${r.name}` }),
     r.fixable ? button('Fix', () => fixAll([r]), 'primary', { 'aria-label': `Fix ${r.name}` }) : null,
     a && hat(a.color),
     r.status === 'unreadable' ? null : select(pinned ? pinned.accountId : r.accountId, async (id) => {

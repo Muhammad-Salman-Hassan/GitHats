@@ -4,6 +4,10 @@ Use several GitHub, GitLab and Bitbucket accounts on one computer, and always co
 
 ![The Accounts page, showing the account in use and a button to switch to another](docs/screenshot.png)
 
+![The History page, showing the commit graph, branches and uncommitted changes](docs/history.png)
+
+- **See your history as a graph.** Every branch, merge and tag, with each commit's author, files and changes. Search by message, author or ID.
+- **Do your Git work there too.** Commit, push, pull, fetch, branch, merge, rebase, cherry-pick, revert, reset, tag and stash, and resolve conflicts.
 - **Switch in one click**, from the window or the tray icon. Name, email and sign-in change together.
 - **Set an account per folder.** Everything in `D:\Work` commits as your work account, with no switching.
 - **Give each account its own SSH key.** Create it, copy it, test it, and sign your commits so they show as Verified.
