@@ -1,0 +1,67 @@
+{
+  "name": "githats",
+  "productName": "GitHats",
+  "version": "0.5.0",
+  "description": "Use several GitHub, GitLab and Bitbucket accounts on one computer, and always commit as the right one.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "author": "GitHats contributors",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/switching.test.js test/safety.test.js test/repos.test.js test/guard.test.js test/hosts.test.js test/graph.test.js test/history.test.js test/insights.test.js",
+    "test:ui": "electron test/ui-smoke.js",
+    "icons": "electron scripts/make-icons.js",
+    "dist": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "io.github.githats",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "exe"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "GitHats-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "GitHats-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.developer-tools",
+      "identity": "-"
+    }
+  },
+  "devDependencies": {
+    "electron": "^41.7.1",
+    "electron-builder": "^26.18.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
