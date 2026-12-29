@@ -1,0 +1,146 @@
+@font-face { font-family: Bricolage; src: url(../../assets/fonts/bricolage-grotesque.woff2); font-weight: 200 800 }
+@font-face { font-family: Figtree; src: url(../../assets/fonts/figtree.woff2); font-weight: 300 900 }
+:root {
+  color-scheme: light dark;
+  --display: Bricolage, "Segoe UI", system-ui, sans-serif;
+  --bg: #f6f6fa; --panel: #fff; --sunk: #ececf4; --line: #dedfea; --ink: #2c2e3e; --soft: #62657a;
+  --nav: #e9e9f3; --nav-on: #fff; --accent: #5b6ab0; --accent-ink: #fff; --focus: #5b6ab0;
+  --bad: #a83f55; --bad-bg: #f9e6ea; --warn: #83603a; --good: #356c80;
+  /* Hat colours. The names are saved with each account, so keep them even if the shade changes. */
+  --teal: #6ba6bd; --violet: #9c8cd0; --amber: #dc9f88; --rose: #d78ba6; --blue: #7f9ddb; --green: #a5978f;
+  font: 15px/1.5 Figtree, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1d26; --panel: #272934; --sunk: #30333f; --line: #3d404e; --ink: #ecedf5; --soft: #abaec1;
+    --nav: #22242e; --nav-on: #343746; --accent: #b3bdf0; --accent-ink: #20243f; --focus: #b3bdf0;
+    --bad: #f0a3b2; --bad-bg: #432d36; --warn: #e3bd97; --good: #9bcadb;
+    --teal: #86bdd2; --violet: #b3a5e3; --amber: #e8b4a0; --rose: #e5a3ba; --blue: #9db5ea; --green: #bfb1a8;
+  }
+}
+.c-teal { --hat: var(--teal) } .c-violet { --hat: var(--violet) } .c-amber { --hat: var(--amber) }
+.c-rose { --hat: var(--rose) } .c-blue { --hat: var(--blue) } .c-green { --hat: var(--green) }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 212px minmax(0, 1fr); background: var(--bg); color: var(--ink) }
+h1, h2, p { margin: 0 }
+h1 { font: 700 30px/1.15 var(--display); letter-spacing: -.02em }
+dialog h1 { font-size: 24px }
+h2 { font: 650 18px/1.3 var(--display) }
+.soft { color: var(--soft) }
+.small { font-size: 13px }
+.mono { font-family: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace; font-size: 12.5px }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.grow { flex: 1; min-width: 0 }
+.bad { color: var(--bad) } .warn { color: var(--warn) } .good { color: var(--good) }
+
+nav { background: var(--nav); padding: 20px 12px 14px; display: flex; flex-direction: column; gap: 4px }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 750 21px var(--display); letter-spacing: -.02em; padding: 0 8px 20px }
+nav .version { font: 500 13px Figtree, sans-serif; letter-spacing: 0; color: var(--soft); align-self: flex-end; padding-bottom: 3px }
+nav .brand img { width: 32px; height: 32px }
+nav button { border: 0; background: none; text-align: left; padding: 10px 12px; font-weight: 600; color: var(--soft); display: flex; align-items: center; gap: 11px }
+nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent) }
+nav button[aria-current] { background: var(--nav-on); color: var(--ink) }
+nav button[aria-current] .icon { color: var(--accent) }
+nav .count { background: var(--bad); color: var(--panel); border-radius: 10px; padding: 0 8px; font-size: 13px; line-height: 20px }
+.icon { width: 20px; height: 20px; flex: none }
+.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.wearing { margin-top: auto; display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 12px; background: var(--nav-on) }
+.wearing p { color: var(--soft) } .wearing strong { display: block }
+
+.hat { flex: none; width: 34px; aspect-ratio: 100 / 64; overflow: visible }
+.hat .a { fill: var(--hat) }
+.hat .b { fill: color-mix(in srgb, var(--hat) 76%, #3a3550) }
+.hat .c { fill: color-mix(in srgb, var(--hat) 32%, #fff) }
+.hat .line { fill: none; stroke: color-mix(in srgb, var(--hat) 60%, #fff); stroke-width: 2.5; stroke-linecap: round }
+
+main { overflow-y: auto; padding: 26px 32px 40px; outline: 0 }
+.page { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
+.head { display: flex; align-items: flex-start; gap: 16px }
+.head p { margin-top: 3px; max-width: 58ch; text-wrap: balance }
+
+button, input, select { font: inherit; color: inherit }
+button { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 16px; font-weight: 620; cursor: pointer; white-space: nowrap }
+button:hover:not(:disabled) { border-color: var(--soft) }
+button:disabled { opacity: .55; cursor: default }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); border-color: transparent }
+button.quiet { border-color: transparent; background: none; color: var(--soft); padding-inline: 9px }
+button.quiet:hover:not(:disabled) { color: var(--ink); background: var(--sunk); border-color: transparent }
+button.danger { color: var(--bad) }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+
+/* The account in use, big enough to recognise at a glance. */
+.hero { position: relative; background: color-mix(in srgb, var(--hat) 22%, var(--panel)); border-radius: 22px; padding: 34px 28px 28px; display: flex; gap: 28px; align-items: center }
+.hero.none { background: var(--sunk); padding-top: 28px }
+.hero .who { font: 750 32px/1.15 var(--display); letter-spacing: -.025em; margin: 2px 0 6px }
+.hero .soft { color: color-mix(in srgb, var(--ink) 78%, var(--hat, var(--ink))) }
+.hero .actions { position: absolute; top: 14px; right: 16px }
+.face { --s: 42px; flex: none; position: relative; width: var(--s); height: var(--s); margin: calc(var(--s) * .34) calc(var(--s) * .08) 0 }
+.hero .face { --s: 104px }
+.head-shape { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative; display: grid; place-items: center; padding-top: 26%; background: color-mix(in srgb, var(--hat) 34%, var(--panel)); font: 750 calc(var(--s) * .4)/1 var(--display) }
+.head-shape img { position: absolute; inset: 0; width: 100%; height: 100% }
+.face .hat { position: absolute; width: 112%; left: -6%; bottom: 66%; transform: rotate(-5deg) }
+.face:has(img) .hat { bottom: 74% }
+.drop .face .hat { animation: drop .5s cubic-bezier(.3, 1.45, .5, 1) }
+@keyframes drop { from { transform: translateY(-70px) rotate(14deg); opacity: 0 } }
+
+.cards { display: grid; gap: 10px }
+.cards .row { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px }
+.rail { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; padding-bottom: 14px }
+.rail .hat { width: 82px }
+.rail .hat:nth-child(odd) { transform: rotate(-7deg) translateY(5px) }
+.rail .hat:nth-child(even) { transform: rotate(6deg) }
+
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 16px }
+.row { display: flex; align-items: center; gap: 13px; padding: 13px 18px }
+.list .row + .row { border-top: 1px solid var(--line) }
+.row strong { font-weight: 620 }
+.actions { display: flex; gap: 6px; align-items: center; flex: none }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.tag { background: var(--sunk); border-radius: 10px; padding: 3px 4px 3px 10px; display: inline-flex; align-items: center; gap: 4px; max-width: 100% }
+.tag button { padding: 0 7px }
+.empty { background: var(--sunk); border-radius: 22px; text-align: center; padding: 48px 28px 40px; display: grid; gap: 12px; justify-items: center }
+.empty p { max-width: 48ch }
+.notice { background: var(--bad-bg); border-radius: 9px; padding: 11px 15px; display: flex; gap: 12px; align-items: center }
+
+select, input:not([type=checkbox], [type=radio]) { background: var(--panel); border: 1px solid color-mix(in srgb, var(--soft) 60%, var(--line)); border-radius: 10px; padding: 7px 10px; width: 100% }
+select.fit { width: auto; max-width: 190px }
+label.field { display: grid; gap: 5px; font-weight: 550 }
+label.field .soft { font-weight: 400 }
+label.check { display: flex; gap: 10px; align-items: flex-start }
+label.check input { margin-top: 4px; accent-color: var(--ink) }
+
+dialog { width: min(480px, calc(100vw - 40px)); max-height: calc(100vh - 40px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); color: var(--ink); padding: 26px; box-shadow: 0 18px 50px rgb(0 0 0 / .25) }
+dialog::backdrop { background: rgb(10 12 16 / .45) }
+dialog form, dialog .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px }
+dialog:focus-visible { outline: 0 }
+.info .clip { flex: 1; text-align: right }
+dialog footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px }
+dialog footer .left { margin-right: auto }
+.choice { border-radius: 14px; display: block; width: 100%; text-align: left; padding: 12px 15px; white-space: normal; font-weight: 400 }
+.choice strong { display: block; font-weight: 620 }
+.key { background: var(--sunk); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; user-select: all }
+.hats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px }
+.hats label { display: grid; place-items: center; padding: 12px 4px; border-radius: 12px; border: 2px solid transparent; background: var(--sunk); cursor: pointer }
+.hats label:hover { border-color: var(--line) }
+.hats label:has(:checked) { border-color: var(--ink); background: var(--panel) }
+.hats label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
+.hats input { position: absolute; opacity: 0; pointer-events: none }
+.hats .hat { width: 44px }
+
+.tabs { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 4px; background: var(--sunk); border-radius: 12px; padding: 4px }
+.tabs button { border: 0; background: none; color: var(--soft); padding: 6px 13px; border-radius: 9px }
+.tabs button[aria-pressed=true] { background: var(--nav-on); color: var(--ink) }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
+button.link.name { color: var(--ink); text-decoration: none; font-weight: 640 }
+button.link.name:hover { text-decoration: underline }
+.signin { display: flex; gap: 9px; align-items: baseline }
+.notice.calm { background: color-mix(in srgb, var(--accent) 16%, var(--panel)) }
+.pick { flex-wrap: nowrap; margin-top: 5px }
+.scroll { max-height: 300px; overflow-y: auto }
+
+#toast { position: fixed; bottom: 22px; left: calc(50% + 106px); transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); border-radius: 9px; padding: 10px 17px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 70vw }
+#toast.on { opacity: 1; transform: translate(-50%, 0) }
+#toast.error { background: var(--bad); color: var(--panel) }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none } .drop .face .hat { animation: none } }

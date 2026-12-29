@@ -1,0 +1,60 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci 2>&1 | tee build.log
+      - run: npm test 2>&1 | tee build.log
+      - run: npm run test:ui 2>&1 | tee build.log
+      # Naming GitHub here is what lets installed copies find newer releases.
+      - run: npm run dist -- -c.publish.provider=github 2>&1 | tee build.log
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          { grep -A 12 '^not ok' build.log || grep -vE '^npm (warn|notice)|^\s*$' build.log | tail -n 40; } | head -n 70 | cut -c1-300 | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }' > error.txt
+          echo "::error::$(cat error.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GitHats-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            exe/*.exe
+            exe/*.dmg
+            exe/*.blockmap
+            exe/latest*.yml
+
+  # A version tag also makes a draft release. Installed copies update once you publish it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --title "GitHats ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
