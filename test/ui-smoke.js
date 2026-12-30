@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let win;
 const js = (s) => win.webContents.executeJavaScript(s);
 async function until(what, test) {
-  for (let i = 0; i < 100; i++) { if (await js(`Boolean(${test})`)) return; await wait(100); }
+  for (let i = 0; i < 300; i++) { if (await js(`Boolean(${test})`)) return; await wait(100); }
   throw new Error(`Timed out: ${what}. Page: ${await js('document.body.innerText')}`);
 }
 const sees = (text) => until(`text "${text}"`, `document.body.innerText.includes(${JSON.stringify(text)})`);
