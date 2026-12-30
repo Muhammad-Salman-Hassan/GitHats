@@ -11,6 +11,7 @@ const HOOKS = ['applypatch-msg', 'pre-applypatch', 'post-applypatch', 'pre-commi
   'prepare-commit-msg', 'commit-msg', 'post-commit', 'pre-rebase', 'post-checkout', 'post-merge', 'pre-push',
   'pre-auto-gc', 'post-rewrite', 'sendemail-validate', 'pre-receive', 'update', 'post-receive', 'post-update'];
 
+// macOS runs this with bash 3.2, which cannot read a case pattern inside $(...).
 const SCRIPT = `#!/bin/sh
 # Written by GitHats. Stops commits made as the wrong account, then runs the
 # project's own hook. Turn it off in GitHats > Settings.
@@ -30,7 +31,7 @@ if [ -n "$want" ]; then
     fi ;;
   pre-push)
     bad=$(printf '%s\\n' "$input" | while read -r _ sha _ _; do
-      case "$sha" in *[!0]*) git log --format='%h %ae' "$sha" --not --remotes ;; esac
+      [ -z "$(printf %s "$sha" | tr -d 0)" ] || git log --format='%h %ae' "$sha" --not --remotes
     done | WANT="$want" MINE="$(git config --get-all githats.mine)" awk '
       BEGIN { n = split(tolower(ENVIRON["MINE"]), a, "\\n"); for (i = 1; i <= n; i++) mine[a[i]] = 1; delete mine[tolower(ENVIRON["WANT"])] }
       (tolower($2) in mine) && !seen[$1]++ { print "  " $1 "  " $2 }')
